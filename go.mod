@@ -2,6 +2,8 @@ module github.com/usbarmory/tamago-example
 
 go 1.27.3
 
+replace github.com/usbarmory/tamago => /mnt/git/public/tamago
+
 tool github.com/usbarmory/tamago/cmd/tamago
 
 require (

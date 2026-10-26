@@ -32,7 +32,7 @@ func date(epoch int64) {
 }
 
 func uptime() (ns int64) {
-	return ls3a5000.LA64.GetTime() - ls3a5000.LA64.TimerOffset
+	return ls3a5000.LA64.GetTime(true)
 }
 
 func infoCmd(_ *shell.Interface, _ []string) (string, error) {

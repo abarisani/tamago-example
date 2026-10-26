@@ -26,7 +26,7 @@ func date(epoch int64) {
 }
 
 func uptime() (ns int64) {
-	return gcp.AMD64.GetTime() - gcp.AMD64.TimerOffset
+	return gcp.AMD64.GetTime(true)
 }
 
 func Target() (name string, freq uint32) {

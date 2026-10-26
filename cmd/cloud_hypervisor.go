@@ -41,7 +41,7 @@ func date(epoch int64) {
 }
 
 func uptime() (ns int64) {
-	return vm.AMD64.GetTime() - vm.AMD64.TimerOffset
+	return vm.AMD64.GetTime(true)
 }
 
 func lspciCmd(_ *shell.Interface, arg []string) (string, error) {

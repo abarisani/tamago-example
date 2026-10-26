@@ -32,7 +32,7 @@ func date(epoch int64) {
 }
 
 func uptime() (ns int64) {
-	return fu540.RV64.GetTime() - fu540.RV64.TimerOffset
+	return fu540.RV64.GetTime(true)
 }
 
 func infoCmd(_ *shell.Interface, _ []string) (string, error) {

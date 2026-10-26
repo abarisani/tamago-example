@@ -13,7 +13,7 @@ import (
 
 type CPU interface {
 	IdleTime() int64
-	GetTime() int64
+	GetTime(bool) int64
 }
 
 type Sample struct {
@@ -24,7 +24,7 @@ type Sample struct {
 func Read(cpu CPU) Sample {
 	return Sample{
 		Idle: cpu.IdleTime(),
-		Time: cpu.GetTime(),
+		Time: cpu.GetTime(false),
 	}
 }
 

@@ -79,7 +79,7 @@ func init() {
 		Name:    "top",
 		Args:    1,
 		Pattern: regexp.MustCompile(`^top (\d+)$`),
-		Syntax:  "top <samples>",
+		Syntax:  "<samples>",
 		Help:    "show CPU usage",
 		Fn:      topCmd,
 	})
@@ -129,7 +129,7 @@ func date(epoch int64) {
 }
 
 func uptime() (ns int64) {
-	return imx6ul.ARM.GetTime() - imx6ul.ARM.TimerOffset
+	return imx6ul.ARM.GetTime(true)
 }
 
 func infoCmd(_ *shell.Interface, _ []string) (string, error) {

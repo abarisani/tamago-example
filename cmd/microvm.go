@@ -26,7 +26,7 @@ func date(epoch int64) {
 }
 
 func uptime() (ns int64) {
-	return microvm.AMD64.GetTime() - microvm.AMD64.TimerOffset
+	return microvm.AMD64.GetTime(true)
 }
 
 func Target() (name string, freq uint32) {
