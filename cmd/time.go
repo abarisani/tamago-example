@@ -8,8 +8,6 @@ package cmd
 import (
 	"fmt"
 	"time"
-
-	"github.com/usbarmory/tamago/goos"
 )
 
 const sleep = 100 * time.Millisecond
@@ -34,27 +32,3 @@ func sleepTest() (tag string, res string) {
 
 	return
 }
-<<<<<<< HEAD
-
-func wakeTest() (tag string, res string) {
-	start := time.Now()
-
-	c := make(chan os.Signal, 1)
-	signal.Notify(c, syscall.SIGTRAP)
-	defer signal.Stop(c)
-
-	go func() {
-		time.Sleep(sleep)
-		goos.Signal(int(syscall.SIGTRAP))
-	}()
-
-	if <-c != syscall.SIGTRAP {
-		panic("unexpected signal")
-	}
-
-	tag = fmt.Sprintf("got signal after %v", time.Since(start))
-
-	return
-}
-=======
->>>>>>> development

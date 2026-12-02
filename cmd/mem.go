@@ -15,7 +15,6 @@ import (
 	"strconv"
 
 	"github.com/usbarmory/tamago/dma"
-	"github.com/usbarmory/tamago/mem"
 
 	"github.com/usbarmory/tamago-example/shell"
 )

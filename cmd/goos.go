@@ -14,7 +14,6 @@ import (
 	"os/signal"
 	"regexp"
 	"runtime"
-	"runtime/goos"
 	"sort"
 	"strings"
 	"sync"
@@ -23,6 +22,7 @@ import (
 
 	"github.com/usbarmory/tamago-example/shell"
 	"github.com/usbarmory/tamago/dma"
+	"github.com/usbarmory/tamago/goos"
 )
 
 var (
@@ -128,7 +128,7 @@ func wakeTest() (tag string, res string) {
 
 	go func() {
 		time.Sleep(sleep)
-		signal.Relay(syscall.SIGTRAP)
+		goos.Signal(int(syscall.SIGTRAP))
 	}()
 
 	if <-c != syscall.SIGTRAP {
@@ -138,9 +138,4 @@ func wakeTest() (tag string, res string) {
 	tag = fmt.Sprintf("got signal after %v", time.Since(start))
 
 	return
-}
-
-func memRegion() (start uint64, end uint64) {
-	s, e := runtime.MemRegion()
-	return uint64(s), uint64(e)
 }

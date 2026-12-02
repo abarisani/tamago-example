@@ -11,6 +11,8 @@ import (
 	"math/rand"
 	"runtime"
 	"runtime/debug"
+
+	"github.com/usbarmory/tamago/mem"
 )
 
 const (
@@ -31,7 +33,7 @@ func memTest() {
 	//
 	// This is not something unique to `GOOS=tamago` but more evident as,
 	// when running on bare metal, there is no swap or OS virtual memory.
-	ramStart, ramEnd := memRegion()
+	ramStart, ramEnd := mem.Region()
 	memoryLimit := float64(ramEnd-ramStart) * 0.90
 	debug.SetMemoryLimit(int64(math.Round(memoryLimit)))
 
