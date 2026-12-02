@@ -7,9 +7,6 @@ package cmd
 
 import (
 	"fmt"
-	"os"
-	"os/signal"
-	"syscall"
 	"time"
 
 	"github.com/usbarmory/tamago/goos"
@@ -37,6 +34,7 @@ func sleepTest() (tag string, res string) {
 
 	return
 }
+<<<<<<< HEAD
 
 func wakeTest() (tag string, res string) {
 	start := time.Now()
@@ -58,3 +56,5 @@ func wakeTest() (tag string, res string) {
 
 	return
 }
+=======
+>>>>>>> development

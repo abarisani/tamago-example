@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!--
+Copyright (c) The TamaGo Authors. All Rights Reserved.
+
+Use of this source code is governed by the license
+that can be found in the LICENSE file.
+-->
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>tamago-example (browser)</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/400.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/700.css">
+	<style>
+		html, body { margin: 0; height: 100%; background: #000; }
+		#terminal { height: 100%; padding: 8px; box-sizing: border-box; }
+	</style>
+</head>
+<body>
+	<div id="terminal"></div>
+
+	<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+	<script>
+		const font = {
+			family: '"JetBrains Mono", "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace',
+			size: 15,
+		};
+
+		const term = new Terminal({
+			cursorBlink: true,
+			convertEol: true,
+			scrollback: 10000,
+			fontFamily: font.family,
+			fontSize: font.size,
+			lineHeight: 1.2,
+		});
+
+		const fit = new FitAddon.FitAddon();
+
+		term.loadAddon(fit);
+		term.write("loading example.wasm...\r\n");
+
+		// The terminal measures its character cells when opened, therefore
+		// wait for the web font (falling back to system fonts on timeout).
+		Promise.race([
+			Promise.all([
+				document.fonts.load(`${font.size}px "JetBrains Mono"`),
+				document.fonts.load(`bold ${font.size}px "JetBrains Mono"`),
+			]),
+			new Promise((resolve) => setTimeout(resolve, 3000)),
+		]).catch(() => {}).then(() => {
+			term.open(document.getElementById("terminal"));
+			fit.fit();
+			addEventListener("resize", () => fit.fit());
+			term.focus();
+		});
+
+		// Go runs in a Web Worker, the terminal acts as its serial console
+		const worker = new Worker("worker.js");
+
+		term.onData((data) => worker.postMessage({ type: "input", data }));
+
+		worker.onmessage = (e) => {
+			switch (e.data.type) {
+			case "output":
+				term.write(e.data.data);
+				break;
+			case "exit":
+				term.write(`\r\n[exited with code ${e.data.code}, reload the page to restart]\r\n`);
+				break;
+			case "error":
+				term.write(`\r\n[error: ${e.data.message}]\r\n`);
+				break;
+			}
+		};
+
+		// The network relay is optional, its address is taken from the
+		// `relay` URL parameter or from config.json (see serve.go).
+		async function relay() {
+			let url = new URLSearchParams(location.search).get("relay");
+
+			if (!url) {
+				try {
+					const res = await fetch("config.json", { cache: "no-store" });
+					url = res.ok ? (await res.json()).relay : null;
+				} catch (err) {
+					url = null;
+				}
+			}
+
+			if (!url) {
+				return null;
+			}
+
+			const ws = new URL(url, location.href);
+			ws.protocol = ws.protocol.replace(/^http/, "ws");
+
+			return ws.href;
+		}
+
+		relay().then((url) => {
+			const env = url ? { NET_RELAY: url } : {};
+			worker.postMessage({ type: "start", url: "example.wasm", env });
+		});
+
+		worker.onmessage = (e) => {
+			switch (e.data.type) {
+			case "output":
+				term.write(e.data.data);
+				break;
+			case "exit":
+				term.write(`\r\n[exited with code ${e.data.code}, reload the page to restart]\r\n`);
+				break;
+			case "error":
+				term.write(`\r\n[error: ${e.data.message}]\r\n`);
+				break;
+			}
+		};
+
+	</script>
+</body>
+</html>
